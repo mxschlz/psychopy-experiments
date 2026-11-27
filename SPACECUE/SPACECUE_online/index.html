@@ -3,35 +3,74 @@
   <head>
     <meta charset="UTF-8">
     <title>SPACECUE Online</title>
-    <!-- jsPsych core -->
-    <script src="https://unpkg.com/jspsych@7.3.3"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@1.1.2"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-html-button-response@1.1.2"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-audio-button-response@1.1.2"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-audio-keyboard-response@1.1.2"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-preload@1.1.2"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-survey-html-form@1.0.3"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-instructions@1.1.4"></script>
-    <script src="https://unpkg.com/@jspsych-contrib/plugin-pipe"></script>
-    <script src="https://unpkg.com/@jspsych/extension-mouse-tracking@1.0.3"></script>
-    <script src="https://unpkg.com/@jspsych/plugin-call-function@1.1.2"></script>
+
+    <!-- Fallback error handler so participants never see a silent blank screen -->
+    <script>
+      (function() {
+        var startupError = null;
+        function showStartupError(msg) {
+          if (!startupError) startupError = msg;
+          var target = document.getElementById('jspsych-target');
+          if (target && target.children.length === 0) {
+            target.innerHTML =
+              '<div style="display:flex;align-items:center;justify-content:center;height:100vh;padding:24px;box-sizing:border-box;color:#f1f5f9;font-family:Inter,sans-serif;text-align:center;">' +
+                '<div style="max-width:600px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:32px;">' +
+                  '<h2 style="color:#ff6b6b;margin-top:0;">Error Starting Experiment / Fehler beim Starten</h2>' +
+                  '<p>Please disable any ad-blockers or privacy shields (e.g. uBlock, Brave Shields) and reload this page.</p>' +
+                  '<p style="opacity:0.85;">Bitte deaktivieren Sie eventuelle Werbeblocker und laden Sie die Seite neu.</p>' +
+                  '<p style="color:#fca5a5;font-size:13px;word-break:break-word;margin-top:20px;">Details: ' + String(startupError).replace(/</g, '&lt;') + '</p>' +
+                '</div>' +
+              '</div>';
+          }
+        }
+        window.addEventListener('error', function(e) {
+          if (e.target && e.target !== window) {
+            if (e.target.tagName === 'SCRIPT') {
+              showStartupError('Failed to load script: ' + (e.target.src || 'unknown'));
+            }
+            return;
+          }
+          showStartupError(e.message || 'Unknown script error');
+        }, true);
+        window.addEventListener('unhandledrejection', function(e) {
+          var reason = e.reason ? (e.reason.message || String(e.reason)) : 'Unhandled promise rejection';
+          showStartupError(reason);
+        });
+        window.addEventListener('DOMContentLoaded', function() {
+          if (startupError) showStartupError(startupError);
+        });
+      })();
+    </script>
+
+    <!-- jsPsych core & plugins (self-hosted to avoid CDN/ad-blocker issues) -->
+    <script src="vendor/jspsych.js"></script>
+    <script src="vendor/plugin-html-keyboard-response.js"></script>
+    <script src="vendor/plugin-html-button-response.js"></script>
+    <script src="vendor/plugin-audio-button-response.js"></script>
+    <script src="vendor/plugin-audio-keyboard-response.js"></script>
+    <script src="vendor/plugin-preload.js"></script>
+    <script src="vendor/plugin-survey-html-form.js"></script>
+    <script src="vendor/plugin-instructions.js"></script>
+    <script src="vendor/plugin-pipe.js"></script>
+    <script src="vendor/ext-cursor.js"></script>
+    <script src="vendor/plugin-call-function.js"></script>
     
     <!-- Modern Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
     
-    <link href="https://unpkg.com/jspsych@7.3.3/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <link href="vendor/jspsych.css" rel="stylesheet" type="text/css" />
     <link href="style.css" rel="stylesheet" type="text/css" />
     
     <!-- PapaParse for parsing CSV files easily -->
-    <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="vendor/papaparse.min.js"></script>
   </head>
   <body>
 
     <button id="exit-btn" class="modern-exit-btn">Abbrechen &amp; Speichern</button>
     <div id="jspsych-target" style="width: 100vw; height: 100vh;"></div>
+    <!-- Main Experiment Logic -->
+    <script src="experiment.js?v=pilot-v14"></script>
   </body>
-  <!-- Main Experiment Logic -->
-  <script src="experiment.js?v=pilot-v13"></script>
 </html>
